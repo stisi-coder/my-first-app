@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Next.js + Supabase Starter
 
-## Getting Started
+Ein vollständig konfiguriertes Next.js-Projekt mit Supabase Backend-Integration.
 
-First, run the development server:
+## Features
+
+- Next.js 15 mit App Router
+- TypeScript
+- Tailwind CSS
+- Supabase Client konfiguriert
+- Server- und Client-seitige Supabase-Integration
+
+## Setup
+
+### 1. Supabase-Projekt erstellen
+
+1. Besuche [supabase.com](https://supabase.com) und erstelle ein kostenloses Konto
+2. Erstelle ein neues Projekt
+3. Warte, bis das Projekt vollständig eingerichtet ist
+
+### 2. Umgebungsvariablen konfigurieren
+
+1. Gehe zu deinem Supabase-Projekt
+2. Navigiere zu Settings → API
+3. Kopiere die Project URL und den anon/public API Key
+4. Öffne `.env.local` und füge deine Werte ein:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://dein-projekt.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=dein-anon-key
+```
+
+### 3. Entwicklungsserver starten
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Öffne [http://localhost:3000](http://localhost:3000) im Browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase nutzen
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Server-Komponenten (empfohlen)
 
-## Learn More
+```typescript
+import { createServerSupabaseClient } from '@/lib/supabase-server'
 
-To learn more about Next.js, take a look at the following resources:
+export default async function Page() {
+  const supabase = createServerSupabaseClient()
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+  const { data, error } = await supabase
+    .from('deine_tabelle')
+    .select('*')
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+  return <div>{/* Deine UI */}</div>
+}
+```
 
-## Deploy on Vercel
+### Client-Komponenten
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```typescript
+'use client'
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+import { supabase } from '@/lib/supabase'
+import { useEffect, useState } from 'react'
+
+export default function ClientComponent() {
+  const [data, setData] = useState(null)
+
+  useEffect(() => {
+    async function fetchData() {
+      const { data } = await supabase
+        .from('deine_tabelle')
+        .select('*')
+      setData(data)
+    }
+    fetchData()
+  }, [])
+
+  return <div>{/* Deine UI */}</div>
+}
+```
+
+## Projektstruktur
+
+```
+my-supabase-app/
+├── app/
+│   ├── page.tsx          # Hauptseite mit Supabase-Integration
+│   └── layout.tsx        # Root Layout
+├── lib/
+│   ├── supabase.ts       # Client-seitiger Supabase Client
+│   └── supabase-server.ts # Server-seitiger Supabase Client
+├── .env.local            # Umgebungsvariablen (nicht committen!)
+└── .env.example          # Beispiel für Umgebungsvariablen
+```
+
+## Nächste Schritte
+
+1. Erstelle Tabellen in deiner Supabase-Datenbank über das Dashboard
+2. Aktiviere Row Level Security (RLS) für deine Tabellen
+3. Implementiere Authentication (optional):
+   ```bash
+   npm install @supabase/auth-helpers-nextjs
+   ```
+
+## Dokumentation
+
+- [Next.js Docs](https://nextjs.org/docs)
+- [Supabase Docs](https://supabase.com/docs)
+- [Supabase + Next.js Guide](https://supabase.com/docs/guides/getting-started/quickstarts/nextjs)
